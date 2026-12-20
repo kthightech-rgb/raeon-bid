@@ -168,7 +168,7 @@ window.goatcounter={path:function(){return location.pathname}};
 <body>
 <header class="top">
   <div>
-    <h1>입찰공고 도우미 래온 <span style="font-size:13px;font-weight:400;opacity:.75">v1.2</span><span style="font-size:12.5px;font-weight:400;opacity:.7;margin-left:4px">· 2026.12.12. 업데이트</span><a href="guide.html" target="_blank" rel="noopener" title="사용 가이드" style="display:inline-block;font-size:13px;font-weight:700;line-height:1.6;margin-left:10px;padding:1px 11px;border:1px solid currentColor;border-radius:999px;color:inherit;text-decoration:none;vertical-align:middle;opacity:.9">사용법</a></h1>
+    <h1>입찰공고 도우미 래온 <span style="font-size:13px;font-weight:400;opacity:.75">v1.3</span><span style="font-size:12.5px;font-weight:400;opacity:.7;margin-left:4px">· 2026.12.20. 업데이트</span><a href="guide.html" target="_blank" rel="noopener" title="사용 가이드" style="display:inline-block;font-size:13px;font-weight:700;line-height:1.6;margin-left:10px;padding:1px 11px;border:1px solid currentColor;border-radius:999px;color:inherit;text-decoration:none;vertical-align:middle;opacity:.9">사용법</a></h1>
     <p>주택관리업자 · 공사 · 용역 · 물품 · 잡수입 입찰공고문 작성과 K-apt 등록 준비 · 모든 입력값은 이 브라우저 안에만 저장됩니다 · 결과는 참고용이며 최종 확인 책임은 발주처에 있습니다</p>
     <div id="lawBar"><span>법령 확인: 연결 설정에서 OC를 넣으면 개정 여부를 자동 확인합니다</span></div>
   </div>
@@ -204,7 +204,7 @@ window.goatcounter={path:function(){return location.pathname}};
     </div>
   </div>
   <div class="btns"><button class="pri" id="btnCfgSave">저장</button><button id="btnCfgTest">연결 확인</button><span id="cfgMsg" class="muted"></span></div>
-  <div class="coach"><b>처음 쓰시나요?</b> ① OC: open.law.go.kr 회원가입 → OPEN API 신청(법령·행정규칙 체크) → 승인 후 아이디가 OC입니다. ② 인증키: data.go.kr에서 「공동주택 기본 정보제공 서비스」와 「한국천문연구원_특일 정보」(④ 일정의 공휴일 계산용) 활용신청 → 마이페이지 일반 인증키(Decoding) 복사. 승인까지 1~2시간 걸릴 수 있습니다.</div>
+  <div class="coach"><b>처음 쓰시나요?</b> ① OC: open.law.go.kr 회원가입 → OPEN API 신청(법령·행정규칙 체크) → 승인 후 아이디가 OC입니다. ② 인증키: data.go.kr에서 「국토교통부_공동주택 기본 정보제공 서비스」(현재 V6)와 「한국천문연구원_특일 정보」(④ 일정의 공휴일 계산용) 활용신청 → 마이페이지 일반 인증키(Decoding) 복사. 승인까지 1~2시간 걸릴 수 있습니다.</div>
 </section>
 
 <section class="card">
@@ -600,7 +600,7 @@ window.goatcounter={path:function(){return location.pathname}};
 <!-- ======================= (예비) ======================= -->
 <div id="stepSoon" class="hidden"><section class="card soonBox"><h2 style="justify-content:center">준비 중인 단계입니다</h2><p>소장님이 ①~⑥ 단계를 써 보신 뒤 마지막으로 만듭니다.<br>⑦ K-apt 입찰계획서 입력표 → ⑤ 공고문 → ⑥ 자가진단 → ⑦ K-apt 등록</p><button class="big" id="backFromSoon">← ⑥ 자가진단으로</button></section></div>
 </main>
-<footer>입찰공고 도우미 래온 v1.2 · 법령 확인 2026.12.12. · 기준: 「주택관리업자 및 사업자 선정지침」 국토교통부고시 제2024-196호, 「공동주택관리법」·시행령 2026.7.1. 시행본 · 법령 개정 시 경고만 표시하며 규칙은 자동으로 바뀌지 않습니다</footer>
+<footer>입찰공고 도우미 래온 v1.3(K-apt V6) · 법령 확인 2026.12.12. · 기준: 「주택관리업자 및 사업자 선정지침」 국토교통부고시 제2024-196호, 「공동주택관리법」·시행령 2026.7.1. 시행본 · 법령 개정 시 경고만 표시하며 규칙은 자동으로 바뀌지 않습니다</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
@@ -733,15 +733,35 @@ $('aptResults').addEventListener('click', e => { const row = e.target.closest('.
 async function kaptCall(op, c, tries = 3) {
   for (let i = 0; i < tries; i++) { try { const it = await kaptCall1(op, c); return it; } catch (e) { if (!/04/.test(e.message) || i === tries - 1) throw e; await new Promise(r => setTimeout(r, 1200)); } }
 }
-async function kaptCall1(op, c) {
-  const r = await fetch(`https://apis.data.go.kr/1613000/AptBasisInfoServiceV5/${op}?serviceKey=${encodeURIComponent(c.key)}&kaptCode=${encodeURIComponent(c.kapt)}`);
-  const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { throw new Error('응답 해석 실패'); }
-  const code = j?.OpenAPI_ServiceResponse?.cmmMsgHeader?.returnReasonCode;
-  if (code === '30') throw new Error('인증키 미등록 또는 「공동주택 기본 정보제공 서비스」 활용신청 미승인');
-  if (code) throw new Error('오류 코드 ' + code);
-  return j?.response?.body?.item || null;
+/* K-apt 「공동주택 기본 정보제공 서비스」: 공공데이터포털은 2026.12 현재 V6만 신청 가능.
+   V6를 먼저 부르고, 인증키가 예전 V5에만 승인된 경우(코드 30·31·20)에는 V5로 다시 시도한다. */
+let KAPT_VER = null; // 성공한 버전을 기억(V6 또는 V5)
+async function kaptFetch(ver, op, c) {
+  const r = await fetch(`https://apis.data.go.kr/1613000/AptBasisInfoService${ver}/getAphus${op}Info${ver}?serviceKey=${encodeURIComponent(c.key)}&kaptCode=${encodeURIComponent(c.kapt)}`);
+  const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { j = null; }
+  const code = j?.OpenAPI_ServiceResponse?.cmmMsgHeader?.returnReasonCode || (/<returnReasonCode>(\d+)</.exec(t) || [])[1] || '';
+  if (code) return { code };
+  if (!j) return { code: 'parse' };
+  const res = j.response || j; const rc = res?.header?.resultCode;
+  if (rc && rc !== '00' && rc !== '000') return { code: 'rc' + rc, msg: res?.header?.resultMsg };
+  return { item: res?.body?.item || null };
 }
-const kaptBasis = c => kaptCall('getAphusBassInfoV5', c);
+async function kaptCall1(op, c) {
+  const vers = KAPT_VER === 'V5' ? ['V5', 'V6'] : ['V6', 'V5'];
+  let first = null;
+  for (const ver of vers) {
+    const x = await kaptFetch(ver, op, c);
+    if (!x.code) { KAPT_VER = ver; return x.item; }
+    if (!first) first = x;
+    if (!['30', '31', '20', '22'].includes(x.code)) break; // 인증 문제가 아니면 다른 버전으로 가지 않음
+  }
+  const code = first.code;
+  if (code === '30' || code === '31' || code === '20') throw new Error('인증키가 「국토교통부_공동주택 기본 정보제공 서비스」(현재 V6)에 활용신청·승인되지 않았습니다. 공공데이터포털 → 마이페이지 → 활용신청 현황에서 이 서비스가 「승인」인지 확인해 주세요. 방금 승인됐다면 1~2시간 뒤 다시 시도해 주세요');
+  if (code === '22') throw new Error('오늘 호출 한도를 넘었습니다. 내일 다시 시도해 주세요');
+  if (code === 'parse') throw new Error('응답 해석 실패');
+  throw new Error('오류 코드 ' + code + (first.msg ? ' ' + first.msg : ''));
+}
+const kaptBasis = c => kaptCall('Bass', c);
 const ymd = s => /^\d{8}$/.test(s || '') ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : '';
 const SRC = new Set(S.apt._src || []);
 function setVal(id, v, fromKapt) {
@@ -757,7 +777,7 @@ $('btnAptLoad').addEventListener('click', async () => {
   if (!c.key || !c.kapt) { m.innerHTML = '<div class="alert warn">연결 설정에서 공공데이터포털 인증키와 K-apt 단지코드를 먼저 넣어 주세요. 없으면 아래 칸을 직접 채우셔도 됩니다.</div>'; return; }
   m.innerHTML = '<div class="alert info">K-apt에서 불러오는 중…</div>';
   try {
-    const b = await kaptCall('getAphusBassInfoV5', c); const d = await kaptCall('getAphusDtlInfoV5', c).catch(() => null);
+    const b = await kaptCall('Bass', c); const d = await kaptCall('Dtl', c).catch(() => null);
     if (!b) throw new Error('단지코드에 해당하는 단지가 없습니다');
     setVal('a_name', b.kaptName, 1); setVal('a_addr', b.doroJuso || b.kaptAddr, 1);
     setVal('a_hh', Math.round(b.kaptdaCnt || b.hoCnt), 1); setVal('a_dong', b.kaptDongCnt, 1);
